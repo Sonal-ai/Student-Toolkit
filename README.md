@@ -1,7 +1,3 @@
-# StudentToolKit — Condensed Documentation
-
-A compact, clear README for the StudentToolKit project. This document covers the four tools included, the class structure and inheritance model, file layout, OOP concepts used, and quick start instructions for compiling and running (C++ frontend + Python PDF backend).
-
 ## Overview
 
 StudentToolKit is a mini productivity suite targeted at students. It's implemented primarily in modern C++ (OOP-based) and integrates a small Python backend for PDF merging.
@@ -29,13 +25,13 @@ Conceptual diagram (text-form):
                                │
         ┌──────────┬───────────┼────────────┬──────────┐
         │          │           │            │          │
- ┌──────▼─────┐┌───▼────────┐┌───▼────────┐┌─────────▼─────┐
+ ┌──────▼─────┐┌───▼────────┐┌───▼────────┐┌─────────▼────────┐
  │TimetableMgr││GPA/SGPACalc││PomodoroTimer││PDFMerger(Python)│
- └──────▲─────┘└───▲────────┘└───▲────────┘└─────────▲─────┘
-        │           │             │                   │
-   ┌────┴───┐       │             │             ┌─────┴───────┐
-   │Timetable│       │             │             │PDF (Helper) │
-   └────▲────┘                     │             └─────────────┘
+ └──────▲─────┘└───▲────────┘└───▲────────┘└─────────▲────────┘
+        │                                             │
+   ┌────┴───┐                                   ┌─────┴───────┐
+   │Timetable│                                  │PDF (Helper) │
+   └────▲────┘                                  └─────────────┘
         │
    ┌────┴───┐
    │  Slot  │
@@ -45,7 +41,7 @@ Conceptual diagram (text-form):
 ## File structure (project workspace)
 
 Top-level layout (present in repository):
-
+```
 - `backend/`
   - `pdf_merge_backend.py`  — Python script using `pypdf` to merge PDFs
 - `include/`
@@ -65,9 +61,7 @@ Top-level layout (present in repository):
   - `Slot.cpp`
   - `Timetable.cpp`
   - `TimetableManager.cpp`
-
-This README is placed at the repository root.
-
+```
 ## Classes & Responsibilities (concise)
 
 Below are the primary classes, their responsibilities and how they relate by inheritance and composition.
@@ -182,11 +176,4 @@ Notes on PDF merging:
 
 This README provides a concise description of the StudentToolKit project, its class design, file layout, and instructions to build and run. The implementation demonstrates core OOP principles and a practical hybrid C++/Python integration for PDF merging.
 
-If you'd like, I can also:
 
-- Generate a short UML-like diagram file (ASCII or PlantUML).
-- Add a small CONTRIBUTING.md or developer checklist.
-
----
-
-Generated: Condensed README for StudentToolKit
