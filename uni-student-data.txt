@@ -1,0 +1,40 @@
+TYPE:FAQ
+course enrollment
+Course enrollment for the next semester opens on October 25th.
+TYPE:INCIDENT
+suspicious person
+Suspicious Activity
+Do not approach. Call Campus Security immediately.
+2
+TYPE:FAQ
+office hours
+The Bursar's Office is open from 9:00 AM to 4:00 PM, Monday to Friday.
+TYPE:FAQ
+student life
+Visit the Student Union building for information on clubs and events.
+TYPE:FAQ
+tuition fee
+Tuition fees are due on the 15th of every month. Check your student portal for the exact amount.
+TYPE:INCIDENT
+loud party
+Noise Complaint
+Document time and location before calling non-emergency line.
+1
+TYPE:INCIDENT
+lost id
+Lost Property/ID
+Check the Campus Lost & Found webpage.
+0
+TYPE:INCIDENT
+theft
+Non-Emergency Theft
+File a report online via the campus police website.
+1
+TYPE:INCIDENT
+fire
+Active Fire/Safety Threat
+Evacuate immediately and call emergency services.
+3
+TYPE:FAQ
+tution fee
+dead

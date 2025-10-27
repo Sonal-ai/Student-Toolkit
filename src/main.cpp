@@ -1,46 +1,45 @@
-#include <iostream>
+#include "Tool.h"
 #include "TimetableManager.h"
-#include "GPACalculator.h"
+#include "GpaCalculator.h"
 #include "PomodoroTimer.h"
 #include "PDFMerger.h"
+#include "ChatbotTool.h"
+
+#include <iostream>
+#include <memory>
 using namespace std;
 
 int main() {
-    cout << "=== Student ToolKit ===\n";
-    cout << "1. Timetable Manager\n";
-    cout << "2. GPA Calculator\n";
-    cout << "3. Pomodoro Timer\n";
-    cout << "4. PDF Merger\n";
-    cout << "5. Exit\n";
+    while (true) {
+        cout << "\n===== StudentToolKit =====\n";
+        cout << "1. Timetable Manager\n";
+        cout << "2. GPA / SGPA Calculator\n";
+        cout << "3. Pomodoro Timer\n";
+        cout << "4. PDF Merger\n";
+        cout << "5. Campus Support Chatbot\n";
+        cout << "0. Exit\n";
+        cout << "Choose a tool: ";
 
-    int choice;
-    cout << "Select: ";
-    cin >> choice;
-    cin.ignore(); // flush newline
+        int choice;
+        cin >> choice;
+        cin.ignore();
 
-    if (choice == 1) {
-        TimetableManager manager;
-        manager.run();
-    }
-    else if (choice == 2) {
-        GpaCalculator gpaCalc;
-        gpaCalc.run();
-    } 
-    else if (choice == 3) {
-        PomodoroTimer pomodoro;
-        pomodoro.run();
-    }
-    else if (choice == 4) {
-        PDFMerger pdfMerger;
-        pdfMerger.run();
-    }
-    else if (choice == 5) {
-        cout << "Exiting...\n";
-    } 
-    else {
-        cout << "Invalid choice. Exiting...\n";
-    }
+        unique_ptr<Tool> tool;
 
-    cout << "Goodbye!\n";
-    return 0;
+        switch (choice) {
+        case 1: tool = make_unique<TimetableManager>(); break;
+        case 2: tool = make_unique<GpaCalculator>(); break;
+        case 3: tool = make_unique<PomodoroTimer>(); break;
+        case 4: tool = make_unique<PDFMerger>(); break;
+        case 5: tool = make_unique<ChatbotTool>(); break;
+        case 0:
+            cout << "Goodbye!\n";
+            return 0;
+        default:
+            cout << "Invalid option.\n";
+            continue;
+        }
+
+        tool->run();
+    }
 }
