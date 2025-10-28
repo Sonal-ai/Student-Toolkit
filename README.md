@@ -1,21 +1,22 @@
-## Overview
+## Quick overview
 
-StudentToolKit is a mini productivity suite targeted at students. It's implemented primarily in modern C++ (OOP-based) and integrates a small Python backend for PDF merging.
+StudentToolKit is a lightweight productivity suite implemented in modern C++ (header/implementation split) with a small Python backend used only for PDF merging. Tools are exposed via a simple console UI (`main.cpp`).
 
-Included tools:
+Included tools (menu options):
 
-- 🕒 Timetable Manager
-- 🎓 GPA / SGPA Calculator
-- ⏰ Pomodoro Timer
-- 📄 PDF Merger (Python backend)
+1. 🕒 Timetable Manager
+2. 🎓 GPA / SGPA Calculator
+3. ⏰ Pomodoro Timer
+4. 📄 PDF Merger (Python backend)
+5. 🤖 Campus Support Chatbot (file-backed C++ bot)
 
-Each tool derives from a common abstract base class `Tool` so they share a consistent interface and can be used polymorphically from the top-level application.
+All tools implement the `Tool` interface so they can be used polymorphically from `main.cpp`.
 
-## High-level Architecture
+## High-level architecture
 
-At runtime the program can instantiate any tool derived from `Tool` and call `run()`; each tool implements its own interaction logic and file handling.
+At runtime `main.cpp` constructs a concrete `Tool` (based on the user's choice) and calls `run()`; persistence helpers (`saveToFile`/`loadFromFile`) are provided on tools that need them.
 
-Conceptual diagram (text-form):
+Text-form architecture diagram:
 
 ```
                    ┌───────────────────────┐
@@ -25,195 +26,163 @@ Conceptual diagram (text-form):
                                │
         ┌──────────┬───────────┼────────────┬──────────┐
         │          │           │            │          │
- ┌──────▼─────┐┌───▼────────┐┌───▼────────┐┌─────────▼────────┐
- │TimetableMgr││GPA/SGPACalc││PomodoroTimer││PDFMerger(Python)│
- └──────▲─────┘└───▲────────┘└───▲────────┘└─────────▲────────┘
-        │                                             │
-   ┌────┴───┐                                   ┌─────┴───────┐
-   │Timetable│                                  │PDF (Helper) │
-   └────▲────┘                                  └─────────────┘
+ ┌──────▼─────┐┌───▼─────────┐┌───▼──────────┐┌─────────▼───────┐
+ │TimetableMgr││GpaCalculator│|PomodoroTimer ││PDFMerger(Python)│
+ └──────▲─────┘└───▲─────────┘└───▲──────────┘└─────────▲───────┘
+        │                                               │
+   ┌────┴────┐                                    ┌─────┴───────┐
+   │Timetable│                                    │PDF (Helper) │
+   └────▲────┘                                    └─────────────┘
         │
    ┌────┴───┐
    │  Slot  │
    └────────┘
 ```
 
-## File structure (project workspace)
+## Full file structure & file-by-file overview
 
-Top-level layout (present in repository):
-```
-- `backend/`
-  - `pdf_merge_backend.py`  — Python script using `pypdf` to merge PDFs
-- `include/`
-  - `Exceptions.h`
-  - `GpaCalculator.h`
-  - `PDFMerger.h`
-  - `PomodoroTimer.h`
-  - `Slot.h`
-  - `Timetable.h`
-  - `TimetableManager.h`
-  - `Tool.h`
-- `src/`
-  - `GpaCalculator.cpp`
-  - `main.cpp`
-  - `PDFMerger.cpp`
-  - `PomodoroTimer.cpp`
-  - `Slot.cpp`
-  - `Timetable.cpp`
-  - `TimetableManager.cpp`
-```
-## Classes & Responsibilities (concise)
+Top-level
+- `.git/` — git metadata
+- `.vscode/` — VS Code settings (workspace)
+- `backend/` — Python backend for PDF merging
+- `include/` — public headers (tool interfaces and models)
+- `src/` — C++ implementation files
+- `README.md` — this file
+- `StudentToolKit.exe` — compiled binary (build artifact)
+- `uni-student-data.txt` — chatbot persistent data file (created/updated by the bot)
 
-Below are the primary classes, their responsibilities and how they relate by inheritance and composition.
+backend/
+- `pdf_merge_backend.py` — Python script using `pypdf` to merge PDFs. 
 
-- `Tool` (abstract base class)
-  - Purpose: common interface for all tools. Declares virtual methods such as `run()`, `saveToFile()`, `loadFromFile()`, and `deleteFile()`.
-  - OOP: abstraction (interface), polymorphism (derived classes override `run()`).
+include/ (headers)
+- `Tool.h` — abstract base class `Tool` (interface): declares `run()`, `saveToFile()`, `loadFromFile()`, `deleteFile()`.
+- `Timetable.h` — `Timetable` class: manages `Slot` entries and exposes save/load functionality.
+- `TimetableManager.h` — CLI controller (`TimetableManager : Tool`) for interactive timetable operations.
+- `Slot.h` — `Slot` model (id, title, day, start/end minutes, location) and serialization helpers.
+- `GpaCalculator.h` — `GpaCalculator : Tool` (SGPA/CGPA logic).
+- `PDFMerger.h` — `PDF` helper + `PDFMerger : Tool` (collects input and calls Python backend).
+- `PomodoroTimer.h` — `PomodoroTimer : Tool` (timer loop, countdown display).
+- `ChatbotCore.h` — core chatbot classes, exceptions, `StudentKnowledge` hierarchy, `Chatbot` base and derived bots (`StudentServicesBot`, `ReportingBot`, `CampusSupportSystem`).
+- `ChatbotTool.h` — `ChatbotTool : Tool` wrapper that constructs a `CampusSupportSystem` (default name `UniAssist-Bot`, data file `uni-student-data.txt`) and exposes `run()`.
+- `Exceptions.h` — small runtime exception types used by Timetable and others.
 
-- `Slot`
-  - Represents a single timetable entry (subject, day, time, location).
-  - Encapsulates its data and provides methods to display/edit.
-  - Used by `Timetable` (composition / aggregation).
+src/ (implementations)
+- `main.cpp` — entry point and interactive menu (constructs and runs chosen `Tool`).
+- `Timetable.cpp` — implementation of timetable operations and file persistence.
+- `TimetableManager.cpp` — interactive UI for timetable management.
+- `Slot.cpp` — `Slot` serialization and conflict detection.
+- `GpaCalculator.cpp` — SGPA/CGPA calculation implementation.
+- `PDFMerger.cpp` — builds the CLI invocation for `pdf_merge_backend.py` and runs it.
+- `PomodoroTimer.cpp` — countdown and session handling.
+- `ChatbotCore.cpp` — chatbot behavior: loading/saving responses, classify/prioritize queries, response dispatch.
+- `ChatbotTool.cpp` — `ChatbotTool::run()` wiring to connect the bot to the interactive UI.
 
-- `Timetable`
-  - Holds a collection (e.g., `std::vector<Slot>`) and methods to add, edit, remove, save and load slots.
-  - Responsible for week/day views and basic validation.
+## Class summaries & responsibilities
 
-- `TimetableManager : public Tool`
-  - Controller that owns a `Timetable` instance and exposes user interaction via `run()`.
-  - Implements `Tool`'s virtual methods for persistence.
+Tool (interface)
+- Declares `virtual void run()` and file helper methods. All tools inherit this to provide a uniform entry point.
 
-- `GPACalculator : public Tool`
-  - Calculates SGPA/CGPA from subject grades and credits.
-  - Encapsulates grade-to-point mapping and exposes `calculateSGPA()` / `calculateCGPA()`.
+Slot
+- Small value-type representing a scheduled class. Provides `conflictsWith()` and serialization (`toLine()`/`fromLine()`).
 
-- `PomodoroTimer : public Tool`
-  - Provides focus/break timer logic. Uses `sleep`/countdown loops internally.
-  - Contains configurable durations; may use static members for session counters.
+Timetable
+- Aggregates `Slot` instances, supports add/edit/remove, queries by day/week, and file persistence.
 
-- `PDF` (helper class)
-  - Represents a single PDF path and optional page ranges to select.
-  - Encapsulates path and ranges; overloads `operator+` for logical combination.
+TimetableManager : Tool
+- Interactive controller owning a `Timetable` instance. Implements interactive flows (add/edit/remove/view) and persists schedules.
 
-- `PDFMerger : public Tool`
-  - Collects inputs and invokes the Python backend to perform actual PDF merging.
-  - Example integration: spawn `python backend/pdf_merge_backend.py output.pdf file1.pdf|1-3 file2.pdf|all`
+GpaCalculator : Tool
+- Reads subject/grade/credit input, converts grade strings to points and computes SGPA/CGPA.
 
-Relationship summary:
+PomodoroTimer : Tool
+- Runs timed work/break cycles and tracks sessions. Contains countdown helpers.
 
-- Inheritance: all concrete tool classes derive from `Tool`.
-- Composition: `TimetableManager` contains a `Timetable`; `Timetable` contains `Slot` objects; `PDFMerger` uses `PDF` helper objects and the Python backend.
+PDF & PDFMerger : Tool
+- `PDF` holds a file path and textual page ranges (e.g. `1-3`). `PDFMerger` gathers user selections and calls the Python backend to perform the actual I/O.
 
-## OOP concepts used (short list)
+Chatbot (CampusSupportSystem) — brief
+- The bot stores `StudentKnowledge` entries (FAQResponse or IncidentReport) in a move-only `ResponseContainer`. It supports learning new entries and persists them to `uni-student-data.txt`.
 
-1. Classes & Objects — `Slot`, `Timetable`, `Tool`, `PDF`, etc.
-2. Encapsulation — private data members, public accessors/mutators.
-3. Abstraction — `Tool` defines the tool contract.
-4. Inheritance — concrete tools derive from `Tool`.
-5. Polymorphism — runtime dispatch of `run()`.
-6. Function overloading — calculator methods (e.g., SGPA/CGPA).
-7. Operator overloading — `PDF::operator+()` to combine logical PDFs.
-8. Static members — counters like session count for Pomodoro.
-9. Exception handling — input validation and file errors.
-10. File handling — save/load timetables and PDF merging.
+## Campus Support Chatbot (detailed)
 
-## Python backend (PDF merging)
+The chatbot is a lightweight, file-backed conversational assistant implemented in C++ and available from the main menu as option 5. It's intended to be an example of applying OOP to a small knowledge base and to provide useful campus-support responses.
 
-- Path: `backend/pdf_merge_backend.py`
-- Uses: `pypdf` (install with `pip install pypdf`)
-- Behavior: It accepts an output filename followed by one or more input specs where each input is `path|ranges` (e.g. `notes.pdf|1-3,5` or `doc.pdf|all`). The script loads pages accordingly and writes the merged PDF.
+Key concepts & classes
+- `StudentKnowledge` (abstract): base for knowledge entries. Provides `displayResponse()` and `save()`.
+- `FAQResponse`: simple keyword→answer mapping.
+- `IncidentReport`: templates for higher-severity issues with an associated `Severity`.
+- `ResponseContainer<string, unique_ptr<StudentKnowledge>>`: move-only container pairing a keyword with its knowledge entry.
+- `Chatbot`: base bot that manages a vector of `ResponseContainer`s, loads/saves data, and provides `respond()` and `promptForLearning()`.
+- `StudentServicesBot`, `ReportingBot`, `CampusSupportSystem`: derived layers adding specialized greetings, services list, and incident prioritization.
 
-Example (concept):
+Persistence & usage
+- Default data file: `uni-student-data.txt` (created/updated by the bot). Keep this file writable for persistence.
+- Typical user flow: run option 5 → ask a query → known keywords are answered → unknown queries can be taught and persisted.
 
-```
-python backend/pdf_merge_backend.py merged.pdf Notes.pdf|1-3 Assignment.pdf|all
-```
+Errors & robustness
+- Chatbot-specific exceptions: `ChatbotException`, `MemoryFullException`, `FileIOException`.
 
-## Quick start (Windows PowerShell)
+Security note
+- The bot stores plain text responses — avoid storing sensitive data there.
 
-Requirements:
+## OOP concepts showcased
 
-- C++17-compatible compiler (e.g., g++ or MSVC)
-- Python 3.8+ and `pypdf` for the PDF backend
+1. Encapsulation — private data in `Slot`, `PDF`, `Timetable`.
+2. Abstraction — `Tool` interface hides implementation details.
+3. Inheritance — `TimetableManager`, `GpaCalculator`, `PomodoroTimer`, `PDFMerger`, `ChatbotTool` derive from `Tool`.
+4. Polymorphism — runtime dispatch of `run()` using base `Tool` pointers.
+5. Composition/Aggregation — `Timetable` contains `Slot`s; `TimetableManager` contains a `Timetable`.
+6. Operator overloading — `PDF::operator+()` as a logical helper.
+7. Static members — counters (e.g., `Timetable::instance_count`, Pomodoro session counters).
+8. Exception handling — `Exceptions.h` and chatbot exceptions.
+9. File I/O — persistence for timetables and chatbot data.
+10. Templates & RAII — `ResponseContainer` demonstrates move semantics and ownership.
 
-Compile (PowerShell example using g++):
+## Build & run (Windows PowerShell)
+
+Requirements
+- C++17 (g++ or MSVC)
+- Python 3.8+ and `pypdf` for PDF merging
+
+Build (PowerShell, using g++)
 
 ```powershell
 g++ -std=c++17 -Iinclude src\*.cpp -o StudentToolKit.exe
 ```
 
-Run the program:
+Run
 
 ```powershell
 .\StudentToolKit.exe
 ```
 
-Choose the tool from the interactive menu (1..4). For PDF merging, ensure Python is on PATH and `pypdf` is installed.
-
-Install Python dependency (PowerShell):
+PDF merging notes
+- Ensure Python is on PATH and install `pypdf`:
 
 ```powershell
 python -m pip install --user pypdf
 ```
 
-Notes on PDF merging:
+Example PDF merge (from project root):
 
-- The C++ `PDFMerger` constructs a command line and calls the Python backend. The Python script performs the heavy lifting (reading/writing pages). This is a simple, robust separation of concerns: C++ handles UI and orchestration; Python handles PDF I/O.
+```powershell
+python backend\pdf_merge_backend.py merged.pdf notes.pdf|1-3 assignment.pdf|all
+```
 
-## Tool 5 — Campus Support Chatbot (Student Services)
+## Example usage flows (short)
 
-The project includes a lightweight, file-backed campus support chatbot implemented entirely in C++ (no external runtime dependency). It's exposed from the main menu as option [5] "Campus Support Chatbot" and is implemented with a small class hierarchy to demonstrate OOP design for conversational tools.
+- Timetable Manager: add a `Slot`, view day/week, save to `mytimetable.txt`.
+- GPA Calculator: input subjects and credits, get SGPA.
+- Pomodoro Timer: start a 25/5 session loop.
+- PDF Merger: choose files and ranges, produce `merged.pdf`.
+- Chatbot: run option 5, ask campus questions, teach the bot new FAQs.
 
-Key files:
+## Developer notes
 
-- `include/ChatbotCore.h` — core chatbot classes, exceptions, and knowledge-entry types
-- `include/ChatbotTool.h` — `ChatbotTool` wrapper deriving from `Tool` and wiring the bot to the UI
+- Headers live in `include/`, implementations in `src/`.
+- To add a new tool: derive from `Tool`, implement `run()` and add menu wiring in `main.cpp`.
+- Keep `uni-student-data.txt` backed up if you rely on chatbot persistence.
 
-Design summary:
-
-- `StudentKnowledge` (abstract) — base class for knowledge entries stored by the bot. Concrete types include `FAQResponse` and `IncidentReport`. Each entry encapsulates a keyword, response/display logic, and a severity (for incident reports).
-- `ResponseContainer<T1,T2>` — thin template wrapper describing a (keyword, unique_ptr<StudentKnowledge>) pair used to store the bot's memory. It is move-only to avoid accidental copies.
-- `Chatbot` (base) — owns an internal vector of responses, provides persistence (`loadResponses()` / `saveResponses()`), learning methods (`learnFAQ`, `learnIncident`), greeting/farewell, and response dispatch logic.
-- `StudentServicesBot` : public Chatbot — adds convenience methods to show campus services and a customized greeting.
-- `ReportingBot` : public StudentServicesBot — adds a simple incident classifier and a `prioritizeQuery()` method that maps queries to a `Severity` enum (LOW, MEDIUM, HIGH, EMERGENCY).
-- `CampusSupportSystem` : public ReportingBot — final integrated bot used by the UI (`ChatbotTool`). It exposes `displayProtocols()` and overrides `greet()`.
-
-Exceptions and robustness:
-
-- `ChatbotException`, `MemoryFullException`, and `FileIOException` are provided in `ChatbotCore.h` to encapsulate error cases (memory capped responses, file I/O failures during load/save).
-
-Persistence and data file:
-
-- The bot stores learned responses in a text file (the default used in the code is `uni-student-data.txt`). The `ChatbotTool` constructor creates the `CampusSupportSystem` with that filename.
-
-User flow (example):
-
-1. From the main menu run option 5 (Campus Support Chatbot).
-2. The bot greets the user and accepts a free-text query.
-3. If the query matches a known keyword the bot responds with the corresponding `FAQResponse` or `IncidentReport` and may display severity and reporting contact.
-4. If unknown, the bot can prompt the user to teach it (store FAQ or an incident template) and the bot will persist the new entry to `uni-student-data.txt`.
-
-Build/runtime notes:
-
-- No additional packages are required for the chatbot — it is standard C++ and uses the existing headers/sources.
-- Ensure the data file `uni-student-data.txt` is writable by the running process if you want persistence across runs.
-
-Security note:
-
-- The chatbot persists simple text records; do not store secrets there. If you later add file paths, sanitize inputs before writing.
-
-
-## Example usage flows (brief)
-
-- Timetable Manager: add/edit/remove `Slot`s, save to a text file, load later.
-- GPA Calculator: input subject, credit, and grade; compute SGPA/CGPA with validation.
-- Pomodoro Timer: configure work/break durations and start sessions; session count tracked statically.
-- PDF Merger: provide multiple PDF paths and optional page ranges; produce a single merged PDF.
-
-## Small developer notes
-
-- Keep header declarations in `include/` and implementations in `src/`.
-- If you add new tools, derive them from `Tool` and override `run()` for interactive behavior.
 
 ## Summary
 
