@@ -160,6 +160,49 @@ Notes on PDF merging:
 
 - The C++ `PDFMerger` constructs a command line and calls the Python backend. The Python script performs the heavy lifting (reading/writing pages). This is a simple, robust separation of concerns: C++ handles UI and orchestration; Python handles PDF I/O.
 
+## Tool 5 — Campus Support Chatbot (Student Services)
+
+The project includes a lightweight, file-backed campus support chatbot implemented entirely in C++ (no external runtime dependency). It's exposed from the main menu as option [5] "Campus Support Chatbot" and is implemented with a small class hierarchy to demonstrate OOP design for conversational tools.
+
+Key files:
+
+- `include/ChatbotCore.h` — core chatbot classes, exceptions, and knowledge-entry types
+- `include/ChatbotTool.h` — `ChatbotTool` wrapper deriving from `Tool` and wiring the bot to the UI
+
+Design summary:
+
+- `StudentKnowledge` (abstract) — base class for knowledge entries stored by the bot. Concrete types include `FAQResponse` and `IncidentReport`. Each entry encapsulates a keyword, response/display logic, and a severity (for incident reports).
+- `ResponseContainer<T1,T2>` — thin template wrapper describing a (keyword, unique_ptr<StudentKnowledge>) pair used to store the bot's memory. It is move-only to avoid accidental copies.
+- `Chatbot` (base) — owns an internal vector of responses, provides persistence (`loadResponses()` / `saveResponses()`), learning methods (`learnFAQ`, `learnIncident`), greeting/farewell, and response dispatch logic.
+- `StudentServicesBot` : public Chatbot — adds convenience methods to show campus services and a customized greeting.
+- `ReportingBot` : public StudentServicesBot — adds a simple incident classifier and a `prioritizeQuery()` method that maps queries to a `Severity` enum (LOW, MEDIUM, HIGH, EMERGENCY).
+- `CampusSupportSystem` : public ReportingBot — final integrated bot used by the UI (`ChatbotTool`). It exposes `displayProtocols()` and overrides `greet()`.
+
+Exceptions and robustness:
+
+- `ChatbotException`, `MemoryFullException`, and `FileIOException` are provided in `ChatbotCore.h` to encapsulate error cases (memory capped responses, file I/O failures during load/save).
+
+Persistence and data file:
+
+- The bot stores learned responses in a text file (the default used in the code is `uni-student-data.txt`). The `ChatbotTool` constructor creates the `CampusSupportSystem` with that filename.
+
+User flow (example):
+
+1. From the main menu run option 5 (Campus Support Chatbot).
+2. The bot greets the user and accepts a free-text query.
+3. If the query matches a known keyword the bot responds with the corresponding `FAQResponse` or `IncidentReport` and may display severity and reporting contact.
+4. If unknown, the bot can prompt the user to teach it (store FAQ or an incident template) and the bot will persist the new entry to `uni-student-data.txt`.
+
+Build/runtime notes:
+
+- No additional packages are required for the chatbot — it is standard C++ and uses the existing headers/sources.
+- Ensure the data file `uni-student-data.txt` is writable by the running process if you want persistence across runs.
+
+Security note:
+
+- The chatbot persists simple text records; do not store secrets there. If you later add file paths, sanitize inputs before writing.
+
+
 ## Example usage flows (brief)
 
 - Timetable Manager: add/edit/remove `Slot`s, save to a text file, load later.

@@ -11,14 +11,18 @@ using namespace std;
 
 int main() {
     while (true) {
-        cout << "\n===== StudentToolKit =====\n";
-        cout << "1. Timetable Manager\n";
-        cout << "2. GPA / SGPA Calculator\n";
-        cout << "3. Pomodoro Timer\n";
-        cout << "4. PDF Merger\n";
-        cout << "5. Campus Support Chatbot\n";
-        cout << "0. Exit\n";
-        cout << "Choose a tool: ";
+        cout << "\n=====================================================\n";
+        cout << "               STUDENT TOOLKIT - MAIN MENU           \n";
+        cout << "=====================================================\n";
+        cout << " [1]  Timetable Manager\n";
+        cout << " [2]  GPA / SGPA Calculator\n";
+        cout << " [3]  Pomodoro Timer\n";
+        cout << " [4]  PDF Merger\n";
+        cout << " [5]  Campus Support Chatbot\n";
+        cout << "-----------------------------------------------------\n";
+        cout << " [0]  Exit\n";
+        cout << "=====================================================\n";
+        cout << " Enter your choice: ";
 
         int choice;
         cin >> choice;
@@ -40,6 +44,8 @@ int main() {
             continue;
         }
 
+        cout << "\n-----------------------------------------------------\n";
         tool->run();
+        cout << "-----------------------------------------------------\n";
     }
 }
