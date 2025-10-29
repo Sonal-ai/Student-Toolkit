@@ -24,19 +24,28 @@ Text-form architecture diagram:
                    │ (Abstract Base Class) │
                    └───────────┬───────────┘
                                │
-        ┌──────────┬───────────┼────────────┬──────────┐
-        │          │           │            │          │
- ┌──────▼─────┐┌───▼─────────┐┌───▼──────────┐┌─────────▼───────┐
- │TimetableMgr││GpaCalculator│|PomodoroTimer ││PDFMerger(Python)│
- └──────▲─────┘└───▲─────────┘└───▲──────────┘└─────────▲───────┘
-        │                                               │
-   ┌────┴────┐                                    ┌─────┴───────┐
-   │Timetable│                                    │PDF (Helper) │
-   └────▲────┘                                    └─────────────┘
-        │
-   ┌────┴───┐
-   │  Slot  │
-   └────────┘
+     ┌──────────┬──────────────┼──────────────┬──────────────┬──────────────┐
+     │          │              │              │              │              │
+┌────▼─────┐┌───▼──────────┐┌───▼──────────┐┌───────▼──────┐┌──────────────▼──────────────┐
+│Timetable ││GpaCalculator ││PomodoroTimer ││ PDFMerger     ││  ChatbotTool (C++ Bot UI)   │
+│Manager   ││              ││              ││ (Python link) ││  (Campus Support System)    │
+└────▲─────┘└──────▲───────┘└────────▲─────┘└───────────▲───┘└──────────────▲──────────────┘
+┌────┴────┐  ┌─────┴─────┐     ┌─────┴─────┐       ┌────┴───────┐           │
+│Timetable│  │ Grade Data│     │ TimerLoop │       │ PDF Helper │           │
+│         │  │ & Logic   │     │  Helpers  │       │  (IO)      │    ┌──────┴────────────────────┐
+└────▲────┘  └───────────┘     └───────────┘       └────────────┘    │ CampusSupportSystem (Bot) │
+     │                                                               │ ┌────────────────────────┐│
+  ┌──┴───┐                                                           │ │ ReportingBot           ││
+  │ Slot │                                                           │ │  └─ StudentServicesBot ││
+  └──────┘                                                           │ │      └─ Chatbot Base   ││
+                                                                     │ └────────────────────────┘│
+                                                                     │   (inherits hierarchy)    │
+                                                                     │  uses StudentKnowledge*   │
+                                                                     │  ├─ FAQResponse           │
+                                                                     │  └─ IncidentReport        │
+                                                                     └───────────────────────────┘
+   
+
 ```
 
 ## Full file structure & file-by-file overview
